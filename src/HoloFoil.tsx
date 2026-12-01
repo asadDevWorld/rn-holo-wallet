@@ -1,7 +1,22 @@
-import { Canvas, Fill, Shader, Skia } from '@shopify/react-native-skia';
-import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
+import {
+  Canvas,
+  Fill,
+  LinearGradient,
+  Shader,
+  Skia,
+  vec,
+  type SkRuntimeEffect,
+} from '@shopify/react-native-skia';
+import type { StyleProp, ViewStyle } from 'react-native';
+import {
+  useDerivedValue,
+  useFrameCallback,
+  useSharedValue,
+  type DerivedValue,
+} from 'react-native-reanimated';
+import type { Tilt } from './types';
 
-const source = Skia.RuntimeEffect.Make(`
+const SOURCE = `
 uniform float2 size;
 uniform float2 tilt;
 uniform float time;
@@ -28,25 +43,65 @@ half4 main(float2 pos) {
   float alpha = 0.10 + spec * 0.6 + grain;
   return half4(col * (0.35 + spec), 1.0) * alpha;
 }
-`)!;
+`;
 
-interface Props {
+let effect: SkRuntimeEffect | null = null;
+
+// Compiled on first use, so importing the package does not need Skia loaded yet.
+function foilEffect(): SkRuntimeEffect {
+  if (!effect) {
+    effect = Skia.RuntimeEffect.Make(SOURCE);
+    if (!effect) {
+      throw new Error('holo-wallet: the foil shader failed to compile');
+    }
+  }
+  return effect;
+}
+
+export interface HoloFoilProps {
   width: number;
   height: number;
-  tiltX: SharedValue<number>;
-  tiltY: SharedValue<number>;
-  time: SharedValue<number>;
+  /** Tilt vector (-1..1 per axis) that moves the bands and the highlight. */
+  tilt: Tilt;
+  /** Seconds, drives the slow drift of the bands. Defaults to an internal frame clock. */
+  time?: DerivedValue<number>;
+  /** Optional base gradient drawn under the foil, top-left to bottom-right. One colour fills solid. */
+  colors?: readonly string[];
+  style?: StyleProp<ViewStyle>;
 }
 
 /** Holographic foil: rainbow bands plus a moving highlight, driven by tilt and touch. */
-export function HoloFoil({ width, height, tiltX, tiltY, time }: Props) {
+export function HoloFoil({
+  width,
+  height,
+  tilt,
+  time,
+  colors,
+  style,
+}: HoloFoilProps) {
+  const clock = useSharedValue(0);
+  useFrameCallback((frame) => {
+    clock.value += (frame.timeSincePreviousFrame ?? 16) / 1000;
+  }, !time);
+  const seconds = time ?? clock;
   const uniforms = useDerivedValue(() => ({
     size: [width, height],
-    tilt: [tiltX.value, tiltY.value],
-    time: time.value,
+    tilt: [tilt.x.value, tilt.y.value],
+    time: seconds.value,
   }));
+  const source = foilEffect();
   return (
-    <Canvas style={{ width, height }} pointerEvents="none">
+    <Canvas style={[{ width, height }, style]} pointerEvents="none">
+      {colors && colors.length > 1 ? (
+        <Fill>
+          <LinearGradient
+            start={vec(0, 0)}
+            end={vec(width, height)}
+            colors={[...colors]}
+          />
+        </Fill>
+      ) : null}
+      {colors && colors.length === 1 ? <Fill color={colors[0]} /> : null}
       <Fill>
         <Shader source={source} uniforms={uniforms} />
       </Fill>

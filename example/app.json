@@ -1,13 +1,14 @@
 {
   "expo": {
-    "name": "Holo Wallet",
-    "slug": "rn-holo-wallet",
+    "name": "RnHoloWallet Example",
+    "slug": "rn-holo-wallet-example",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "rnholowallet.example"
     },
     "android": {
       "adaptiveIcon": {
@@ -16,7 +17,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "rnholowallet.example"
     },
     "web": {
       "favicon": "./assets/favicon.png"
