@@ -1,8 +1,12 @@
+
+
+
 # Holo Wallet
 
 A wallet of event tickets for React Native, built as a showcase. Cards stack like a real wallet; tap one and it springs to the front while the others slide away. The front of the ticket carries a holographic foil, a Skia runtime shader whose rainbow bands and highlight move with the phone's tilt and with your finger. Swipe sideways to flip the card in 3D and reveal the code, gate and seat on the back.
 
-https://github.com/user-attachments/assets/REPLACE-WITH-UPLOADED-DEMO
+
+https://github.com/user-attachments/assets/c0a23a88-783d-403d-b419-5a1c799ee99c
 
 _Demo recorded on the iOS Simulator: [docs/demo.mp4](docs/demo.mp4)._
 
